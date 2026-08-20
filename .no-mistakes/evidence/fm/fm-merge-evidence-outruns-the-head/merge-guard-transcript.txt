@@ -1,0 +1,118 @@
+=== firstmate merge evidence guard - end-to-end walkthrough (replays PR 119, 2026-08-09) ===
+
+--- Scene 1: no evidence recorded yet. A merge must refuse loudly, not pass silently. ---
+$ bin/fm-pr-merge.sh task-p119 https://github.com/kunchenguid/firstmate/pull/119
+error: refusing to merge https://github.com/kunchenguid/firstmate/pull/119: no verification evidence commit is recorded for task task-p119
+  expected: the commit the reported verification was measured on
+  found:    no evidence record
+  fix: re-run the verification you intend to merge on, then record it:
+    FM_HOME='/tmp/fm-evidence-demo.DcsJgM/home' '/Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M0EP4TGFKRJR441WW7XJXKQX/bin/fm-evidence-record.sh' 'task-p119' <commit it was measured on> '<what was measured>'
+[exit 1]
+
+--- Scene 2: the worker measures on a291594a... and records it. ---
+$ bin/fm-evidence-record.sh task-p119 a291594a... 'full suite 4202 pass; injection exploit blocked'
+recorded: task-p119 evidence measured on a291594aa291594aa291594aa291594aa291594a (full suite 4202 pass; injection exploit blocked)
+[exit 0]
+
+$ grep evidence_ state/task-p119.meta
+evidence_head=a291594aa291594aa291594aa291594aa291594a
+evidence_note=full suite 4202 pass; injection exploit blocked
+
+--- Scene 3: evidence commit == live PR head. The merge proceeds unchanged. ---
+$ bin/fm-pr-merge.sh task-p119 https://github.com/kunchenguid/firstmate/pull/119
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+●  WATCHER DOWN - SUPERVISION IS OFF
+●  1 task(s) in flight, but no watcher has a fresh beacon (last beat: never, grace 300s).
+●  Trust the emitted supervision protocol for this harness; do not use shell & for watcher repair.
+●  This is a supervision warning only; the guarded operation WILL still run.
+●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+armed: state/task-p119.check.sh
+[exit 0]
+
+$ cat gh-axi.log   # the merge really was submitted
+gh-axi pr merge 119 --repo kunchenguid/firstmate --squash
+
+--- Scene 4: the validation pipeline commits again (rebase + docs commit). The PR head moves
+    to 44c3c637..., so the reported 4202 now describes a commit that is no longer the head. ---
+$ bin/fm-pr-merge.sh task-p119 https://github.com/kunchenguid/firstmate/pull/119
+error: refusing to merge https://github.com/kunchenguid/firstmate/pull/119: the reported evidence was measured on a commit that is no longer this pull request's head
+  evidence measured on: a291594aa291594aa291594aa291594aa291594a (full suite 4202 pass; injection exploit blocked)
+  pull request head:    44c3c63744c3c63744c3c63744c3c63744c3c637
+  fix: re-run that verification on 44c3c63744c3c63744c3c63744c3c63744c3c637, then record the result:
+    FM_HOME='/tmp/fm-evidence-demo.DcsJgM/home' '/Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M0EP4TGFKRJR441WW7XJXKQX/bin/fm-evidence-record.sh' 'task-p119' 44c3c63744c3c63744c3c63744c3c63744c3c637 '<what was measured>'
+[exit 1]
+
+$ cat gh-axi.log   # empty: no merge was submitted
+(end of gh-axi.log)
+
+--- Scene 5: the worker re-measures on the head the refusal named, and runs the printed
+    remedy VERBATIM from a shell carrying none of the merge's environment. ---
+$ FM_HOME='/tmp/fm-evidence-demo.DcsJgM/home' '/Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M0EP4TGFKRJR441WW7XJXKQX/bin/fm-evidence-record.sh' 'task-p119' 44c3c63744c3c63744c3c63744c3c63744c3c637 'full suite 4212 pass; injection exploit blocked'
+recorded: task-p119 evidence measured on 44c3c63744c3c63744c3c63744c3c63744c3c637 (full suite 4212 pass; injection exploit blocked)
+[exit 0]
+
+$ bin/fm-pr-merge.sh task-p119 https://github.com/kunchenguid/firstmate/pull/119
+WARNING: watcher still down (same stale episode; last beat: never, grace 300s) - full banner already printed this episode.
+armed: state/task-p119.check.sh
+[exit 0]
+
+$ cat gh-axi.log   # the merge proceeds once the evidence describes the real head
+gh-axi pr merge 119 --repo kunchenguid/firstmate --squash
+
+$ cat state/task-p119.meta   # durable record firstmate owns; no PR-description edit can forge it
+window=fm-task-p119
+worktree=/tmp/fm-evidence-demo.DcsJgM/wt
+project=/tmp/fm-evidence-demo.DcsJgM/project
+kind=ship
+mode=no-mistakes
+evidence_head=44c3c63744c3c63744c3c63744c3c63744c3c637
+evidence_note=full suite 4212 pass; injection exploit blocked
+pr=https://github.com/kunchenguid/firstmate/pull/119
+pr_head=44c3c63744c3c63744c3c63744c3c63744c3c637
+
+--- Scene 6: a future writer appends a key this parser has never seen, after pr=.
+    Tolerated by decision: an unknown key must not become a refused merge on valid work. ---
+$ cat state/task-p119.meta   (baseline: evidence recorded, merge poll armed)
+window=fm-task-p119
+worktree=/tmp/fm-evidence-demo.DcsJgM/wt
+project=/tmp/fm-evidence-demo.DcsJgM/project
+kind=ship
+mode=no-mistakes
+evidence_head=44c3c63744c3c63744c3c63744c3c63744c3c637
+evidence_note=full suite 4212 pass; injection exploit blocked
+pr=https://github.com/kunchenguid/firstmate/pull/119
+pr_head=44c3c63744c3c63744c3c63744c3c63744c3c637
+armed merge-poll record: VALID (the watcher acts on it)
+
+$ echo 'some_future_writer_key=whatever it records' >> state/task-p119.meta
+armed merge-poll record: VALID (the watcher acts on it)
+$ bin/fm-pr-merge.sh task-p119 https://github.com/kunchenguid/firstmate/pull/119
+WARNING: watcher still down (same stale episode; last beat: never, grace 300s) - full banner already printed this episode.
+armed: state/task-p119.check.sh
+[exit 0]
+gh-axi pr merge 119 --repo kunchenguid/firstmate --squash
+
+    Tolerance is not laxity: a line that is not a key=value record at all is still refused.
+$ echo 'this is not a record line' >> state/task-p119.meta
+armed merge-poll record: REFUSED (the watcher will not act on it)
+
+
+--- Scene 7: the guard needs the live head. The two ways it can be unreadable are
+    separate refusals, so a host with gh-axi but no plain gh is not sent to an auth check. ---
+(7a) gh is installed but cannot answer (lost or expired GitHub access):
+$ bin/fm-pr-merge.sh task-p119 https://github.com/kunchenguid/firstmate/pull/119
+error: refusing to merge https://github.com/kunchenguid/firstmate/pull/119: the pull request head could not be confirmed
+  the recorded evidence commit for task task-p119 is 44c3c63744c3c63744c3c63744c3c63744c3c637
+  gh is installed but did not answer with a commit for this pull request
+  without the live head there is nothing to compare it against, so the merge stops here
+  fix: restore GitHub access (gh auth status), then merge again
+[exit 1]  merge calls submitted: 0
+
+(7b) plain gh is not installed at all (host has gh-axi only):
+$ bin/fm-pr-merge.sh task-p119 https://github.com/kunchenguid/firstmate/pull/119
+error: refusing to merge https://github.com/kunchenguid/firstmate/pull/119: the merge guard reads the pull request head with the GitHub CLI (gh), which is not on PATH
+  the recorded evidence commit for task task-p119 is 44c3c63744c3c63744c3c63744c3c63744c3c637
+  without the live head there is nothing to compare it against, so the merge stops here
+  fix: install the GitHub CLI (gh), then merge again
+[exit 1]  merge calls submitted: 0

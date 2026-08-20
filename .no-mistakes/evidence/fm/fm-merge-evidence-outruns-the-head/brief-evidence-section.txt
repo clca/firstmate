@@ -1,0 +1,77 @@
+=== bin/fm-brief.sh scaffolds: the worker is told to record the commit its figures were measured on ===
+
+--------------------------------------------------------------------------
+### mode=no-mistakes  (generated at data/brief-no-mistakes/brief.md)
+
+# Definition of done
+Delivery contract: mode=no-mistakes
+The task is complete only when committed on your branch AND the commit your reported verification was measured on is recorded.
+
+## Record the commit your evidence was measured on
+Whatever you report as verification - a full-suite figure, a targeted test result, an exploit that stays blocked, a benchmark - firstmate merges on the strength of it, so it must name the commit it describes.
+Immediately after each such run, from this worktree, record it:
+```
+FM_HOME='/tmp/fm-evidence-demo.DcsJgM/home' '/Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M0EP4TGFKRJR441WW7XJXKQX/bin/fm-evidence-record.sh' 'brief-no-mistakes' "$(git rev-parse HEAD)" '<what you measured, one line>'
+```
+Record it again after EVERY re-measurement, and after anything that moves your branch head - a review fix round, a documentation commit, a rebase onto a newer base - because your earlier figures then describe a commit that is no longer the head.
+The merge refuses when the recorded commit is not the pull request's head, and it refuses when nothing is recorded, so an unrecorded measurement stops the task rather than shipping unverified.
+
+When you believe it is complete, append `done: {summary}` to the status file and stop.
+Firstmate will then instruct you to run /no-mistakes to validate and ship a PR.
+
+You drive no-mistakes by responding to its gates, not by implementing fixes.
+Follow the guidance no-mistakes itself provides for the mechanics: it loads when you invoke /no-mistakes, and `no-mistakes axi run --help` plus the `help` lines in each `axi` response are authoritative and version-matched to the installed binary.
+When starting no-mistakes, make `--intent` preserve all relevant content from this brief's `# Task` section plus every later accepted Firstmate requirement, clarification, constraint, exclusion, and supersession, carrying only each requirement's current accepted form; retain direct requirements instead of substituting a diff summary, and exclude generic operational, status, delivery, and other scaffold boilerplate unless it is task-specific.
+Do not hand-edit, commit, or fix findings yourself while a run is active - the pipeline applies every fix.
+
+Two firstmate-specific rules layer on top of that guidance:
+- ask-user findings are never yours to answer: escalate to firstmate (rule 6) and stop.
+  Firstmate applies the authority contract in its `AGENTS.md` and obtains any required captain decision.
+  When the decision comes back, feed it to the gate with `no-mistakes axi respond` and let the pipeline apply it - do not route the question to "the user" or implement the fix yourself.
+- Avoid `--yes`: it would silently bypass firstmate's authority check and any required captain escalation.
+
+After /no-mistakes reports CI green (the CI-ready return point - do not wait for it to keep monitoring in the background until merge), re-record the commit your reported verification was measured on as above - the pipeline has almost certainly committed since you last measured - and only then append `done: PR {url} checks green` and stop. You are finished.
+
+-- ordering check (line numbers as the worker reads them) --
+62:FM_HOME='/tmp/fm-evidence-demo.DcsJgM/home' '/Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M0EP4TGFKRJR441WW7XJXKQX/bin/fm-evidence-record.sh' 'brief-no-mistakes' "$(git rev-parse HEAD)" '<what you measured, one line>'
+67:When you believe it is complete, append `done: {summary}` to the status file and stop.
+81:After /no-mistakes reports CI green (the CI-ready return point - do not wait for it to keep monitoring in the background until merge), re-record the commit your reported verification was measured on as above - the pipeline has almost certainly committed since you last measured - and only then append `done: PR {url} checks green` and stop. You are finished.
+
+--------------------------------------------------------------------------
+### mode=direct-PR  (generated at data/brief-direct-pr/brief.md)
+
+# Definition of done
+Delivery contract: mode=direct-PR
+This task ships **direct-PR**: you raise the PR yourself, without the no-mistakes pipeline.
+The task is complete only when committed on your branch AND the commit your reported verification was measured on is recorded.
+
+## Record the commit your evidence was measured on
+Whatever you report as verification - a full-suite figure, a targeted test result, an exploit that stays blocked, a benchmark - firstmate merges on the strength of it, so it must name the commit it describes.
+Immediately after each such run, from this worktree, record it:
+```
+FM_HOME='/tmp/fm-evidence-demo.DcsJgM/home' '/Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M0EP4TGFKRJR441WW7XJXKQX/bin/fm-evidence-record.sh' 'brief-direct-pr' "$(git rev-parse HEAD)" '<what you measured, one line>'
+```
+Record it again after EVERY re-measurement, and after anything that moves your branch head - a review fix round, a documentation commit, a rebase onto a newer base - because your earlier figures then describe a commit that is no longer the head.
+The merge refuses when the recorded commit is not the pull request's head, and it refuses when nothing is recorded, so an unrecorded measurement stops the task rather than shipping unverified.
+
+When it is implemented and committed, push your branch and open a PR with `gh-axi`, record the commit your reported verification was measured on as above, then append `done: PR {url}` to the status file and stop.
+Do NOT run /no-mistakes. The configured merge authority decides whether to merge the PR; firstmate relays the outcome.
+
+-- ordering check (line numbers as the worker reads them) --
+62:FM_HOME='/tmp/fm-evidence-demo.DcsJgM/home' '/Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M0EP4TGFKRJR441WW7XJXKQX/bin/fm-evidence-record.sh' 'brief-direct-pr' "$(git rev-parse HEAD)" '<what you measured, one line>'
+67:When it is implemented and committed, push your branch and open a PR with `gh-axi`, record the commit your reported verification was measured on as above, then append `done: PR {url}` to the status file and stop.
+
+--------------------------------------------------------------------------
+### mode=local-only  (generated at data/brief-local-only/brief.md)
+
+(no evidence-recording section: this mode never reaches the merge path)
+# Definition of done
+Delivery contract: mode=local-only
+This task ships **local-only**: no remote, no PR, no pipeline.
+The task is complete only when committed on your branch `fm/brief-local-only`. Do NOT push, do NOT open a PR, do NOT merge.
+Keep your branch a clean fast-forward onto the current default branch - if `main` has advanced, rebase onto it so the eventual merge stays a fast-forward.
+When it is implemented and committed, append `done: ready in branch fm/brief-local-only` to the status file and stop.
+
+-- ordering check (line numbers as the worker reads them) --
+58:When it is implemented and committed, append `done: ready in branch fm/brief-local-only` to the status file and stop.
+
