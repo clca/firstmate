@@ -1,0 +1,40 @@
+=== The regression this round closes, shown against the code it was written for ===
+
+--- BEFORE (bin/ at 06664d5, the commit before the fix) ---
+
+$ PATH=<no quota-axi> fm-usage-wall.sh headroom
+HEADROOM: (all providers) unknown reason=quota-axi is not installed
+HEADROOM_SUMMARY: verdict=unknown measured=0 tight=0 wall=0 unknown=1 source=quota-axi/unavailable build=unavailable
+HEADROOM_NOTE: headroom is UNMEASURED, not healthy - install it with npm install -g quota-axi to get a reading.
+HEADROOM_NEXT: /Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M18BVWWQQ4KSRMBXJ7GM4PBV/bin/fm-usage-wall.sh resume regenerates the resume record for the work now in flight.
+
+$ PATH=<gauge emitting one unreadable table> fm-usage-wall.sh headroom
+HEADROOM: (all providers) unknown reason=quota-axi printed no quota or attention block
+HEADROOM_SUMMARY: verdict=unknown measured=0 tight=0 wall=0 unknown=1 source=quota-axi/0.1.40
+HEADROOM_NOTE: headroom is UNMEASURED, not healthy - treat every provider as unproven when deciding what to dispatch.
+HEADROOM_NEXT: /Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M18BVWWQQ4KSRMBXJ7GM4PBV/bin/fm-usage-wall.sh resume regenerates the resume record for the work now in flight.
+
+No HEADROOM_ROWS line on either: the ledger the header promises on EVERY
+reading is absent exactly where a reader most needs to know whether anything
+was accounted for.
+
+
+--- AFTER (bin/ at f5ab3aa, shipped) ---
+
+$ PATH=<no quota-axi> fm-usage-wall.sh headroom
+HEADROOM: (all providers) unknown reason=quota-axi is not installed
+HEADROOM_SUMMARY: verdict=unknown measured=0 tight=0 wall=0 unknown=1 source=quota-axi/unavailable build=unavailable
+HEADROOM_ROWS: emitted=0 read=0 declined=0
+HEADROOM_NOTE: headroom is UNMEASURED, not healthy - install it with npm install -g quota-axi to get a reading.
+HEADROOM_NEXT: /Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M18BVWWQQ4KSRMBXJ7GM4PBV/bin/fm-usage-wall.sh resume regenerates the resume record for the work now in flight.
+
+$ PATH=<gauge emitting one unreadable table> fm-usage-wall.sh headroom
+HEADROOM: (all providers) unknown reason=quota-axi printed no quota or attention block
+HEADROOM_SUMMARY: verdict=unknown measured=0 tight=0 wall=0 unknown=1 source=quota-axi/0.1.40
+HEADROOM_ROWS: emitted=1 read=0 declined=1 reasons=no-readable-table=1
+HEADROOM_NOTE: headroom is UNMEASURED, not healthy - treat every provider as unproven when deciding what to dispatch.
+HEADROOM_NEXT: /Users/clca/.no-mistakes/worktrees/ed7a060052e8/01M18BVWWQQ4KSRMBXJ7GM4PBV/bin/fm-usage-wall.sh resume regenerates the resume record for the work now in flight.
+
+A reading that never saw a report accounts for nothing and says so; a reading
+that saw a row it could not read declines it with a reason. emitted = read +
+declined holds on both.
